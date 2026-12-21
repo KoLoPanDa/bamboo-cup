@@ -1,11 +1,31 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Турнир стримеров Bamboo Cup от KoLoPanDa. Чемпионы и афиши Season 0, первая игра 2027 года."><title>Bamboo Cup · Турниры стримеров</title><link rel="stylesheet" href="style.css?v=28"></head>
+<meta name="description" content="Турнир стримеров Bamboo Cup от KoLoPanDa. Чемпионы и афиши Season 0, первая игра 2027 года."><title>Bamboo Cup · Турниры стримеров</title><link rel="stylesheet" href="style.css?v=29"></head>
 <body id="season">
-<header><a href="#season" class="brand"><svg viewBox="0 0 42 39" width="38" height="36" fill="currentColor" aria-hidden="true"><path d="M5 4h30l-4 8H2zm4 11h29l-4 8H5zM4 26h26l-4 8H0z"/></svg>BAMBOO CUP</a>
-<nav><a href="#archive">Хроника</a><a href="#draw">Участницы</a><a href="#stats">Статистика</a></nav>
+<header><a href="#home" class="brand"><svg viewBox="0 0 42 39" width="38" height="36" fill="currentColor" aria-hidden="true"><path d="M5 4h30l-4 8H2zm4 11h29l-4 8H5zM4 26h26l-4 8H0z"/></svg>BAMBOO CUP</a>
+<nav><a href="#tournaments">Турниры</a><a href="#chronicle">Хроника</a><a href="#players">Участники</a><a href="#stats">Статистика</a></nav>
 <a class="apply" href="https://www.twitch.tv/kolopanda">Twitch <svg class="arr ne" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H17M10 3L17 10L10 17"/></svg></a></header>
 <main>
+<div id="home">
+<div class="intro">
+<div><small>ТУРНИРЫ СТРИМЕРОВ　 /　 KoLoPanDa</small>
+<h1>Bamboo<br><em>Cup</em></h1>
+<p>Здесь стримеры встречаются за пределами своих каналов. Сегодня — в паре на карте CS2, в следующем сезоне — на поле для мини-гольфа.</p>
+<a class="cta" href="#tournaments">Все турниры</a><a href="#next">Гольф 2027</a></div>
+<img src="tournament-trophy.webp" alt="Бамбуковый кубок"></div>
+<div class="high"><div class="title"><h2>Моменты <em>Season 0</em></h2><a href="#chronicle">Вся хроника</a></div>
+<div class="moments">
+<a href="#map-8" class="groupCover"><small>ГРУППА B　 /　 COBBLESTONE</small><b>15:13</b>Самая длинная карта. Marm3ladno и Zhem вырвали победу в овертайме.</a>
+<a href="#map-19" class="drawBronze"><small>ЗА БРОНЗУ　 /　 OVERPASS</small><b>9:2</b>После поражения 2:9 Alinushka и TOFFEEsTAVERN зеркально ответили на решающей карте.</a>
+<a href="#map-21" class="cupCover"><small>ФИНАЛ　 /　 INFERNO</small><b>7 из 7</b>Mio_Rin и molidae_ взяли кубок, не отдав ни одной карты.</a>
+</div></div>
+<div id="story"><div><small>АВТОР И ВЕДУЩИЙ</small><h2>KoLo<em>PanDa</em></h2><a class="stream" href="https://www.twitch.tv/kolopanda" target="_blank" rel="noopener noreferrer">Смотреть на Twitch</a></div>
+<div><h3>Как начинался Bamboo Cup</h3>
+<p>За первым турниром стоял стример KoLoPanDa. В декабре 2026 года он собрал 16 участниц для «Бамбуковой перестрелки». Жеребьёвка определила восемь дуэтов. За два игровых дня они сыграли 21 карту.</p>
+<p>KoLoPanDa вёл эфир и одновременно переключал сцены, следил за камерами, счётом и сеткой. В полуфиналах он не успевал записывать все результаты. Позже их восстановили по записям игр, вплоть до отдельных раундов.</p>
+<p>Так появилась идея единого режиссёрского пульта. А для следующего турнира KoLoPanDa выбрал мини-гольф, чтобы на равных могли попробовать себя и те, кто обычно обсуждает кино или просто общается с чатом.</p></div></div>
+</div>
+
 <div class="events" aria-label="Турниры">
 <a href="#cs2"><span>SEASON 0　·　ЗАВЕРШЁН</span>CS2 · Бамбуковая перестрелка</a>
 <a href="#next"><span>2027　·　АНОНС</span>Golf With Your Friends</a>
@@ -17,12 +37,12 @@
 <a class="cta" href="#playoff">Итоги плей-офф　 <svg class="arr ne" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H17M10 3L17 10L10 17"/></svg></a><button class="poster" data-poster="00_poster_green_refresh">Афиша　＋</button></div>
 <div class="winners" id="winners"><img src="tournament-trophy.webp" alt=""><div><small>ЧЕМПИОНЫ СЕЗОНА</small><div id="gold"></div></div><strong>2:0</strong></div>
 </article>
-<section id="archive"><div class="title"><h2>Хроника <em>сезона</em></h2><span>16 участниц　 /　 21 карта　 /　 288 раундов</span></div>
+<section id="archive"><div class="title"><h2>Этапы <em>сезона</em></h2><span>16 участниц　 /　 21 карта　 /　 288 раундов</span></div>
 <div class="chapters">
 <button data-stage="draw" aria-controls="draw"><span>16 ДЕК</span><b>Жеребьёвка</b></button>
 <button data-stage="results" aria-controls="results"><span>19 ДЕК</span><b>Групповой этап</b></button>
 <button data-stage="playoff" aria-controls="playoff"><span>20 ДЕК</span><b>Финальный день</b></button>
-<button data-stage="stats" aria-controls="stats"><span>ИТОГИ</span><b>Статистика</b></button></div>
+<button data-stage="season-stats" aria-controls="season-stats"><span>ИТОГИ</span><b>Статистика</b></button></div>
 <div id="panels"></div>
 </section>
 <section class="golf" id="next" hidden>
@@ -45,4 +65,4 @@
 <dialog id="poster"><button class="close" aria-label="Закрыть">×</button><img alt="Афиша Season 0"></dialog>
 
 
-<script src="app.js?v=28"></script></body></html>
+<script src="app.js?v=29"></script></body></html>

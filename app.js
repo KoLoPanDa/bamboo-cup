@@ -15,7 +15,7 @@ function avatar(n){
 const link=n=>'<a class="playerLink" href="#player/'+n.toLowerCase()+'" aria-label="Профиль '+n+'">'+avatar(n)+n+'</a>'
 const pair=i=>'<div class="pair">'+teams[i].split(' ').map(link).join('')+'</div>'
 $('#gold').innerHTML=pair(0,true)
-const stages=['draw','results','playoff','stats']
+const stages=['draw','results','playoff','season-stats']
 const art=['zherebyovka_panda_ochki','duo_protiv_duo','finalny_den_season0','04_map_pool']
 function sum(list){
  const totals={}
@@ -35,7 +35,7 @@ function table(list,sort,reverse=false,sortable=true){
 }
 function match(i){
  const g=games[i],idx=['Cobblestone','Debris','El Dorado','Inferno','Nuke','Overpass','Poseidon','Vertigo'].indexOf(g.map)
- return '<details class="match"><summary><span class="map" style="background-position:'+idx%2*100+'% '+Math.floor(idx/2)*100/3+'%"><b>'+g.map+'</b></span>'+pair(g.a)+'<strong>'+g.x+':'+g.y+(g.x>9?'<small>OT</small>':'')+'</strong>'+pair(g.b)+'<i class="plus"></i></summary>'+table([g])+'</details>'
+ return '<details class="match" id="card-'+i+'"><summary><span class="map" style="background-position:'+idx%2*100+'% '+Math.floor(idx/2)*100/3+'%"><b>'+g.map+'</b></span>'+pair(g.a)+'<strong>'+g.x+':'+g.y+(g.x>9?'<small>OT</small>':'')+'</strong>'+pair(g.b)+'<i class="plus"></i></summary>'+table([g])+'</details>'
 }
 function draw(){
  return '<p>При жеребьёвке учитывали опыт участниц. Часть мест в группах закрепили заранее, напарниц выбирали случайно.</p><div class="columns">'+[0,1].map(g=>'<div><h3>Группа '+(g?'B':'A')+'</h3>'+[0,1,2,3].map(i=>'<div class="duet">'+pair(g*4+i,true)+'</div>').join('')+'</div>').join('')+'</div><p>Нажми на ник или аватар, чтобы открыть профиль. Пары показаны в порядке итоговых мест.</p>'
@@ -96,13 +96,126 @@ function tournament(golf){
  $('#cs2').hidden=$('#archive').hidden=golf
  all('.events a').forEach((a,i)=>a.setAttribute('aria-current',String(i===Number(golf))))
 }
+function switchHome(on){
+ $('#home').hidden=!on
+ $('.events').hidden=on
+ if(on){$('#cs2').hidden=$('#archive').hidden=true;if($('.golf'))$('.golf').hidden=true}
+ else if(!$('.golf'))$('#cs2').hidden=$('#archive').hidden=false
+}
 function openStage(id,move=true){
+ switchHome(false)
  tournament(false)
  const idx=stages.indexOf(id)
  all('.stage').forEach((el,i)=>el.hidden=i!==idx)
  all('[data-stage]').forEach((b,i)=>b.setAttribute('aria-expanded',String(idx===i)))
  if(move)$('#'+id)?.scrollIntoView()
 }
+const badgeIcons = {
+  debut: '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 39 15 6M13 14Q20 5 29 10T44 9L39 28Q33 33 25 29T10 32" stroke-width="3"/><path fill="currentColor" stroke="none" d="M22 13 33 20 20 25Z"/><path d="M4 42H16"/></svg>',
+  win: '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 37C10 36 4 25 6 13M24 37C38 36 44 25 42 13M18 42 31 35M30 42 17 35"/><path fill="currentColor" stroke="none" d="M13 18 18 13 23 19 34 5 39 9 23 29ZM6 20Q0 16 3 8Q10 10 6 20M42 20Q48 16 45 8Q38 10 42 20M11 31Q3 31 2 24Q10 24 11 31M37 31Q45 31 46 24Q38 24 37 31"/></svg>',
+  ot: '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5H8L5 16M8 5L14 12M29 43H40L43 32M40 43L34 36M14 8A19 19 0 0 1 43 23M34 40A19 19 0 0 1 5 25"/><path fill="currentColor" stroke="none" d="M26 10 14 26H22L20 38 34 20H26Z"/></svg>',
+  mvp: '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M24 3 29 14 41 16 32 25 34 37 24 31 14 37 16 25 7 16 19 14Z"/><path d="M5 8 10 10M43 8 38 10M4 30 9 28M44 30 39 28M18 43 24 39 30 43"/></svg>',
+  hs: '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="5" fill="currentColor" stroke="none"/><path d="M24 3V14M24 34V45M3 24H14M34 24H45" stroke-width="3.5"/></svg>',
+  playoffs: '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7H14V19H4M4 29H14V41H4M14 13H24V35H14M24 24H38" stroke-width="3.5"/><path fill="currentColor" stroke="none" d="M30 13H35L46 24 35 35H30L39 24Z"/></svg>',
+  bronze: '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7 4H17L23 13 15 16ZM41 4H31L25 13 33 16Z"/><path d="M24 15 37 22 37 36 24 44 11 36 11 22Z"/><path d="M20 24H28L24 29Q30 29 28 33Q26 37 20 34" stroke-width="3.3"/></svg>',
+  silver: '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 11 37 17V27Q37 37 24 44Q11 37 11 27V17Z"/><path d="M20 24Q21 20 25 21Q30 23 26 27L20 33H28" stroke-width="3.3"/><path fill="currentColor" stroke="none" d="M7 14 5 3 16 10ZM41 14 43 3 32 10ZM19 7 24 1 29 7 24 9ZM3 20 8 22V31L3 27ZM45 20 40 22V31L45 27Z"/></svg>',
+  champion: '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 13H4Q4 27 17 27M37 13H44Q44 27 31 27M24 29V38M15 42H33"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M10 8H38L35 23Q33 31 24 32Q15 31 13 23ZM24 11 21.7 16 16 17 20 21 19 26 24 23 29 26 28 21 32 17 26.3 16ZM19 35H29L32 39H16ZM9 3H39V6H9Z"/></svg>'
+};
+
+
+const season0={
+ game:'Counter-Strike 2',title:'Бамбуковая перестрелка · Season 0',players:roster,
+ podium:[0,4,5].map(i=>teams[i].split(' ')),
+ matches:[...games.slice(0,12).map((_,i)=>[i]),...seriesList.map(s=>s[1])].map(ids=>{
+ const maps=ids.map(i=>games[i]), {a,b}=maps[0]
+ const won=maps.filter(m=>m.x>m.y).length>ids.length/2
+ return {players:Object.keys(maps[0].players),winners:teams[won?a:b].split(' ')}
+ })
+}
+const tournaments=[season0,{game:'Golf With Your Friends',title:'Мини-гольф · 2027',players:[],matches:[],podium:[],upcoming:true}]
+function careers(events){
+ const people=new Map()
+ for(const event of events)for(const n of event.players){
+  const key=n.toLowerCase(),row=people.get(key)||{n,count:0,played:0,wins:0,medals:0,titles:0,sports:new Set()}
+  row.count++
+  row.sports.add(event.game)
+  row.played+=event.matches.filter(m=>m.players.includes(n)).length
+  row.wins+=event.matches.filter(m=>m.winners.includes(n)).length
+  row.medals+=Number(event.podium.some(group=>group.includes(n)))
+  row.titles+=Number(!!event.podium[0]?.includes(n))
+  people.set(key,row)
+ }
+ return [...people.values()]
+}
+const medalDefs=[
+ ['debut','Дебют','Сыграть в турнире',1,0],
+ ['win','Первая победа','Выиграть карту или матч',1,0],
+ ['ot','До конца','Выиграть овертайм в CS2',1,2],
+ ['mvp','В центре игры','Награды MVP в CS2',10,1],
+ ['hs','Точный прицел','Убийства в голову в CS2',20,2],
+ ['playoffs','В плей-офф','Выйти из группы',1,1],
+ ['bronze','Бронза','Занять третье место',1,2],
+ ['silver','Серебро','Занять второе место',1,2],
+ ['champion','Чемпион','Победить в турнире',1,3]
+]
+function medals(n){
+ const id=roster.indexOf(n)>>1, mine=games.filter(g=>g.players[n]),record=sum(mine).find(p=>p.n===n)
+ const won=mine.filter(g=>g.a===id?g.x>g.y:g.y>g.x)
+ const values=[mine.length,won.length,won.filter(g=>g.x>9).length,record.mvp,record.hs,Number(mine.length>3),...[2,1,0].map(i=>Number(season0.podium[i].includes(n)))]
+ return medalDefs.map(([key,title,desc,goal,tier],i)=>({key,title,desc,goal,tier,value:Math.min(goal,values[i]),earned:values[i]>=goal})).sort((a,b)=>b.earned-a.earned||b.tier-a.tier)
+}
+function collection(n){
+ const items=medals(n)
+ return '<div class="lineTitle"><h3>Достижения</h3><span>Открыто '+items.filter(b=>b.earned).length+' / '+items.length+'</span></div><div class="badges">'+items.map(b=>
+ '<div class="tier'+b.tier+(b.earned?' earned':' locked')+'"><div class="badgeTitle">'+badgeIcons[b.key]+'<div><small>'+['Обычное','Редкое','Эпическое','Легендарное'][b.tier]+'</small><b>'+b.title+'</b></div></div><span>'+b.desc+'</span>'+(b.earned?'<strong>Получено</strong>':'<label>Прогресс '+b.value+' / '+b.goal+'<progress max="'+b.goal+'" value="'+b.value+'"></progress></label>')+'</div>').join('')+'</div>'
+}
+const hub=document.createElement('main')
+hub.id='hub'
+hub.hidden=true
+$('main').after(hub)
+const pageState={players:{},stats:{}}
+function calendarPage(id){
+ const feed=id==='chronicle'
+ const events=[
+ ['2027','Мини-гольф','Golf With Your Friends','Анонс турнира · дата уточняется','next','golfCover'],
+ ['20 дек 2026','Финальный день','Counter-Strike 2','Полуфиналы, бронза и финал','playoff','cupCover'],
+ ['19 дек 2026','Групповой этап','Counter-Strike 2','12 встреч в двух группах','results','groupCover'],
+ ['16 дек 2026','Жеребьёвка','Counter-Strike 2','16 участниц и 8 дуэтов','draw','drawCover']
+ ]
+ const cards=feed?events:[events[0],['Завершён','Бамбуковая перестрелка','Counter-Strike 2','Season 0 · 16–20 декабря 2026','cs2','seasonCover']]
+ hub.innerHTML='<small>BAMBOO CUP　 /　 ВСЕ СЕЗОНЫ</small><h1>'+(feed?'Хроника':'Турниры')+'</h1><div class="'+(feed?'timeline':'tournamentGrid')+'">'+cards.map(([date,title,game,desc,url,art])=>'<a href="#'+url+'"><div class="tilePic '+art+'"></div><div><small>'+date+'　 /　 '+game+'</small><h3>'+title+'</h3><span>'+desc+'</span></div></a>').join('')+'</div>'
+}
+function renderHub(id){
+ hub.onclick=null
+ if(id==='tournaments'||id==='chronicle')return calendarPage(id)
+ const dir=id==='players',state=pageState[id]
+ hub.innerHTML='<small>BAMBOO CUP　 /　 ВСЕ СЕЗОНЫ</small><h1>'+(dir?'Участники':'Статистика')+'</h1><div class="selectors"><input type="search" placeholder="Поиск по нику" aria-label="Поиск по нику"><select aria-label="Игра"><option value="">Все игры</option>'+[...new Set(tournaments.map(e=>e.game))].map(g=>'<option>'+g+'</option>').join('')+'</select><select aria-label="Турнир"></select></div><div id="summaryHub"></div><div id="cards"></div>'
+ const [q,game,event]=hub.querySelectorAll('input,select')
+ q.value=state.q||''
+ game.value=state.game||''
+ function options(){
+  event.innerHTML='<option value="">Все турниры</option>'+tournaments.map((t,i)=>game.value&&game.value!==t.game?'':'<option value="'+i+'">'+t.title+'</option>').join('')
+  event.value=state.event||''
+ }
+ function update(){
+  Object.assign(state,{q:q.value,game:game.value,event:event.value})
+  const list=tournaments.filter((t,i)=>(!game.value||game.value===t.game)&&(!event.value||String(i)===event.value))
+  const everyone=careers(list),rows=everyone.filter(r=>r.n.toLowerCase().includes(q.value.trim().toLowerCase().replace(/^@/,'')))
+  const key=state.sort||'wins'
+  rows.sort((a,b)=>(dir?0:(b[key]-a[key])*(state.asc?-1:1))||a.n.localeCompare(b.n))
+  $('#summaryHub').innerHTML=dir?'Найдено '+rows.length+' из '+everyone.length:'Участники　<b>'+everyone.length+'</b>　 Матчи　<b>'+list.reduce((s,t)=>s+t.matches.length,0)+'</b>　 Завершённые турниры　<b>'+list.filter(t=>!t.upcoming).length+'</b>'
+  const labels={count:'Турниры',played:'Матчи',wins:'Победы',medals:'В топ-3',titles:'Титулы'}
+  $('#cards').innerHTML=!rows.length?'<p>'+(!everyone.length?'Турнир анонсирован. Состав и результаты появятся после регистрации и первых игр.':'Таких ников нет. Попробуй другую часть имени.')+'</p>':dir?
+   '<div class="directory">'+rows.map(r=>'<div>'+link(r.n)+'<div>'+[...r.sports].join(' · ')+'</div><small>Турниры　'+r.count+'　 /　 Победы　'+r.wins+'</small></div>').join('')+'</div>':
+   '<div class="scroll"><table><thead><tr><th>Участник</th>'+Object.entries(labels).map(([k,v])=>'<th><button data-order="'+k+'">'+v+(key===k?(state.asc?' ▲':' ▼'):'')+'</button></th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+link(r.n)+'</td>'+Object.keys(labels).map(k=>'<td class="'+(k===key?'best':'')+'">'+r[k]+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p>Победы считаем по матчам. Серия из нескольких карт считается одним матчем.</p>'
+  if(!dir&&list.includes(season0))$('#cards').insertAdjacentHTML('beforeend','<a class="cta" href="#season-stats">CS2 · Статистика Season 0</a>')
+ }
+ q.oninput=event.onchange=update
+ game.onchange=()=>{state.event='';options();update()}
+ hub.onclick=e=>{const key=e.target.closest('[data-order]')?.dataset.order;if(key){state.asc=(state.sort||'wins')===key?!state.asc:false;state.sort=key;update()}}
+ options();update()
+}
+
 const profile=document.createElement('dialog')
 profile.id='profile'
 profile.setAttribute('aria-labelledby','playerName')
@@ -118,13 +231,13 @@ function showPlayer(n){
  const win=g=>g.a===id?g.x>g.y:g.y>g.x
  const wins=mine.filter(win).length
  const personal=g=>g.a===id?g.x+':'+g.y:g.y+':'+g.x
- const badges=[['Дебют','Участие в Season 0'],wins&&['Первая победа','Выиграна карта'],mine.some(g=>g.x>9&&win(g))&&['До конца','Победа в овертайме'],record.mvp>=10&&['В центре игры','10+ наград MVP'],record.hs>=20&&['Точный прицел','20+ убийств в голову'],mine.length>3&&['В плей-офф','Выход из группы'],id===5&&['Бронза','3-е место'],id===4&&['Серебро','2-е место'],id===0&&['Чемпион','7 побед из 7 карт']].filter(Boolean)
+
  profile.innerHTML=`<div class="pTop"><small>CS2　 /　 SEASON 0</small><button aria-label="Закрыть профиль" id="dismiss" autofocus>×</button></div>
  <div class="bio">${avatar(n)}<div><h2 id="playerName">${n}</h2><div class="mate">В паре с ${link(partner)}</div></div>
  <a class="stream" target="_blank" rel="noopener noreferrer" href="https://www.twitch.tv/${n.toLowerCase()}">Twitch <svg class="arr ne" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H17M10 3L17 10L10 17"/></svg></a></div>
  <div class="bodyStats"><div class="lineTitle"><h3>Статистика</h3><span>Победы на картах　${wins} / ${mine.length}</span></div>
  <div class="metricsP">${Object.entries(fields).map(([k,v])=>'<div><b>'+(record[k]??'—')+'</b>'+v+'</div>').join('')}</div>
- <h3>Достижения</h3><div class="badges">${badges.reverse().map(([title,desc])=>'<div><svg aria-hidden="true" viewBox="0 0 32 36"><path fill="currentColor" d="M16 0 31 7v17L16 36 1 24V7z"/><path fill="#132318" d="m16 7 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/></svg><div><b>'+title+'</b>'+desc+'</div></div>').join('')}</div>
+ ${collection(n)}
  <h3>История матчей</h3>
  ${history.map(([title,ids])=>{
  const cards=ids.map(i=>games[i]),first=cards[0],opp=first.a===id?first.b:first.a
@@ -148,11 +261,25 @@ profile.onclick=e=>{if(e.target===profile)exitPlayer()}
 
 function route(){
  const name=profileName()
- if(name){showPlayer(name);return}
+ if(name){if(!profile.open&&returnHash===null)switchHome(true);showPlayer(name);return}
  if(profile.open){profile.close();if(location.hash===returnHash)return}
 
  const id=location.hash.slice(1)
+ const globalPage=['players','stats','tournaments','chronicle'].includes(id)
+ $('main').hidden=globalPage
+ hub.hidden=!globalPage
+ all('nav a').forEach(a=>a.setAttribute('aria-current',a.hash===location.hash?'page':'false'))
+ if(globalPage){renderHub(id);window.scrollTo(0,0);return}
+ const home=['','home','season'].includes(id)
+ switchHome(home)
+ if(home){window.scrollTo(0,0);return}
  tournament(id==='next')
+ if(/^map-([1-9]|1[0-9]|2[01])$/.test(id)){
+  const idx=Number(id.slice(4))-1
+  openStage(idx<12?'results':'playoff',false)
+  const el=document.getElementById('card-'+idx)
+  el.open=true;el.scrollIntoView();return
+ }
  if(id==='next'&&!$('.golf'))return
  if(['next','cs2','season'].includes(id)){window.scrollTo(0,0);return}
  if(stages.includes(id))openStage(id)
