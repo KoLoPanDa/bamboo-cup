@@ -220,9 +220,38 @@ const profile=document.createElement('dialog')
 profile.id='profile'
 profile.setAttribute('aria-labelledby','playerName')
 document.body.append(profile)
+const reels=[{"n":"littledary","file":"clip-littledary","map":"Poseidon","r":11,"l":16,"label":"Два хедшота за 0,27 с"},{"n":"Marm3ladno","file":"clip-marm3ladno","map":"Cobblestone","r":27,"l":22,"label":"Два хедшота при 13:13"},{"n":"Zhem","file":"clip-zhem","map":"Cobblestone","r":5,"l":18,"label":"Дубль с FAMAS за 0,64 с"},{"n":"Alinushka","file":"clip-alinushka","map":"Poseidon","r":22,"l":23,"label":"Два ножа при 11:10"},{"n":"nerogemma","file":"clip-nerogemma","map":"Poseidon","r":19,"l":15,"label":"Клатч с ножом в овертайме"},{"n":"Bonnie_one","file":"clip-bonnie_one","map":"Poseidon","r":4,"l":15,"label":"Одна против двоих с ножом"},{"n":"ann_krafts","file":"clip-ann_krafts","map":"Cobblestone","r":22,"l":16,"label":"Два хедшота из AK-47"},{"n":"molidae_","file":"clip-molidae_","map":"Cobblestone","r":10,"l":27,"label":"Клатч с MP9 и USP-S"},{"n":"BuffyOrange","file":"clip-buffyorange","map":"Cobblestone","r":23,"l":43,"label":"Две дуэли с XM1014 в овертайме"},{"n":"VasNima","file":"clip-vasnima","map":"Overpass","r":5,"l":17,"label":"Клатч с FAMAS"},{"n":"Mio_Rin","file":"clip-mio_rin","map":"Cobblestone","r":9,"l":15,"label":"Два хедшота из USP-S"},{"n":"Kap0tya","file":"clip-kap0tya","map":"El Dorado","r":5,"l":34,"label":"Два фрага и разминирование"},{"n":"ohotnica_tv","file":"clip-ohotnica_tv","map":"Overpass","r":4,"l":22,"label":"Дубль на Overpass"},{"n":"TOFFEEsTAVERN","file":"clip-toffeestavern","map":"Poseidon","r":20,"l":14,"label":"Нож в овертайме"},{"n":"RUSTY","file":"clip-rusty","map":"Overpass","r":13,"l":22,"label":"Дубль с P90"},{"n":"xkemurix","file":"clip-xkemurix","map":"Poseidon","r":7,"l":13,"label":"Хедшот из M4A1-S"}]
+const filmBase=''
+function reel(n){
+ const i=reels.findIndex(c=>c.n===n)
+ if(i<0)return ''
+ const c=reels[i]
+ return `<div class="reel"><button class="watch" data-reel="${i}" aria-label="Смотреть: ${c.n} — ${c.label}" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23"/><path fill="#092013" d="M18 13 35 24 18 35Z"/></svg><span>0:${c.l}</span></button><div class="reelText"><small>${c.map} · Раунд ${c.r}</small><b>${c.label}</b>${link(n)}</div></div>`
+}
+$('#reels').innerHTML=reels.slice(0,4).map(c=>reel(c.n)).join('')
+function stopFilms(except){
+ all('video').forEach(v=>{if(v!==except)v.pause()})
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-reel]')
+ if(!button)return
+ const c=reels[Number(button.dataset.reel)]
+ const video=document.createElement('video')
+ video.controls=true
+ video.playsInline=true
+ video.setAttribute('aria-label',c.n+' · '+c.label)
+ video.src=filmBase+c.file+'.mp4'
+ video.onplay=()=>stopFilms(video)
+ video.onerror=()=>{video.replaceWith(button);button.title='Повторить загрузку'}
+ stopFilms()
+ button.replaceWith(video)
+ video.play().catch(()=>{})
+})
+profile.addEventListener('close',()=>stopFilms())
 const profileName=()=>roster.find(n=>'#player/'+n.toLowerCase()===location.hash.toLowerCase())
 let returnHash=null
 function showPlayer(n){
+ stopFilms()
  const id=roster.indexOf(n)>>1
  const mine=games.filter(g=>g.players[n])
  const record=sum(mine).find(p=>p.n===n)
@@ -238,6 +267,8 @@ function showPlayer(n){
  <div class="bodyStats"><div class="lineTitle"><h3>Статистика</h3><span>Победы на картах　${wins} / ${mine.length}</span></div>
  <div class="metricsP">${Object.entries(fields).map(([k,v])=>'<div><b>'+(record[k]??'—')+'</b>'+v+'</div>').join('')}</div>
  ${collection(n)}
+ <h3>Лучший момент</h3>
+ ${reel(n)}
  <h3>История матчей</h3>
  ${history.map(([title,ids])=>{
  const cards=ids.map(i=>games[i]),first=cards[0],opp=first.a===id?first.b:first.a
@@ -260,6 +291,7 @@ profile.oncancel=e=>{e.preventDefault();exitPlayer()}
 profile.onclick=e=>{if(e.target===profile)exitPlayer()}
 
 function route(){
+ stopFilms()
  const name=profileName()
  if(name){if(!profile.open&&returnHash===null)switchHome(true);showPlayer(name);return}
  if(profile.open){profile.close();if(location.hash===returnHash)return}
