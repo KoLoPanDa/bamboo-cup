@@ -6,7 +6,7 @@ a,button{cursor:pointer;color:inherit;text-decoration:none;background:none;borde
 a:hover,button:hover,em,.best,.series a{color:var(--lime)}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 h1,h2,h3,h4,p{margin:0}
-header,footer,.title,.winners,.meta,.brand,.bar,.side,.duet,.standing,.pair,.pair span,.twitch,.filters{display:flex;align-items:center}
+header,footer,.title,.winners,.meta,.brand,.bar,.side,.duet,.standing,.pair,.pair span,.playerLink,.filters{display:flex;align-items:center}
 header,footer,.title,.bar,.side{justify-content:space-between}
 header,footer{padding:0 var(--pad);height:74px;font-size:14px;font-weight:bold}
 header{border-bottom:1px solid var(--line);position:relative;z-index:1}
@@ -62,9 +62,9 @@ footer{color:var(--dim)}
 .columns{display:grid;grid-template-columns:1fr 1fr;gap:5vw}
 h3{margin:32px 0 16px;scroll-margin-top:96px}h4{margin:24px 0 8px;color:var(--dim)}
 .ava{display:inline-block;width:2em;height:2em;flex:none;border-radius:50%;background:url(roster.webp) 0 0/400% 400%;box-shadow:0 0 0 1px #fff3}
-.pair,.twitch,.pair span{gap:9px;font-weight:bold;font-size:clamp(13px,1vw,18px)}
+.pair,.playerLink,.pair span{gap:9px;font-weight:bold;font-size:clamp(13px,1vw,18px)}
 .pair{gap:18px}
-.twitch:after{content:'↗';color:#c6a5ff;font-size:.85em}
+
 .duet,.standing,.side{padding:14px 10px;border-bottom:1px solid var(--line);gap:14px}
 .duet .pair{display:grid;grid-template-columns:1fr 1fr;width:100%}
 .duet .ava{width:3.3em;height:3.3em}
@@ -129,7 +129,7 @@ h1{font-size:12.8vw;margin:14px 0}.meta,.chapters span{font-size:10px}
 .cta{font-size:14px;padding:12px 17px}
 .winners{position:static;padding:10px 0;gap:8px;box-shadow:none;border-block:1px solid #d5b44b66}
 .winners strong{margin-left:auto;font-size:26px;padding-left:9px}
-.winners img{margin:0;width:46px}.winners small{font-size:10px}.winners .pair{gap:8px}.winners .twitch{gap:2px}
+.winners img{margin:0;width:46px}.winners small{font-size:10px}.winners .pair{gap:8px}.winners .playerLink{gap:2px}
 #archive{padding-top:16px}.chapters{margin-top:16px}.chapters button{aspect-ratio:1.36}
 .chapters b{font-size:4.15vw}.chapters span{top:8px;left:8px;padding:3px 6px}
 .chapters button:after{font-size:18px;bottom:8%}
@@ -139,11 +139,11 @@ h1{font-size:12.8vw;margin:14px 0}.meta,.chapters span{font-size:10px}
 .match summary{grid-template-columns:1fr 18% 1fr;gap:10px 0;position:relative}
 .plus{position:absolute;right:8px;top:18px}
 .match .pair .ava{display:none}.match strong{font-size:24px}
-.match .pair span{font-size:clamp(11px,3.1vw,14px)}
-.duet .pair{gap:8px}.duet{padding:12px 0}.duet .twitch{gap:4px;font-size:clamp(11px,3vw,15px)}
-.duet .twitch:after{display:none}
+.match .pair .playerLink{font-size:clamp(11px,3.1vw,14px)}
+.duet .pair{gap:8px}.duet{padding:12px 0}.duet .playerLink{gap:4px;font-size:clamp(11px,3vw,15px)}
+.duet .playerLink:after{display:none}
 .stage p{font-size:14px}
-th,td{font-size:12px;padding:10px 7px}.scroll .twitch{font-size:11px;gap:4px}
+th,td{font-size:12px;padding:10px 7px}.scroll .playerLink{font-size:11px;gap:4px}
 .filters button{padding:8px}.filters{gap:5px}
 }
 @supports not (font-size:clamp(1px,1vw,10px)){h1{font-size:7vw}}
@@ -163,8 +163,8 @@ th,td{font-size:12px;padding:10px 7px}.scroll .twitch{font-size:11px;gap:4px}
 .portable .brand{font-size:16px}.portable .chapters b{font-size:3.1vw}
 .portable .bar h2{font-size:16px}.portable h2{font-size:24px}
 #leaders{gap:5px}#leaders>div{padding:9px 4px;border-left:0;border-top:2px solid var(--lime)}
-#leaders small{font-size:10px}#leaders strong{font-size:26px}#leaders .twitch{display:block;font-size:11px;overflow-wrap:anywhere}
-#leaders .ava{display:block;margin:6px 0}#leaders .twitch:after{display:none}
+#leaders small{font-size:10px}#leaders strong{font-size:26px}#leaders .playerLink{display:block;font-size:11px;overflow-wrap:anywhere}
+#leaders .ava{display:block;margin:6px 0}#leaders .playerLink:after{display:none}
 }
 
 [hidden]{display:none!important}
@@ -186,3 +186,32 @@ th,td{font-size:12px;padding:10px 7px}.scroll .twitch{font-size:11px;gap:4px}
 .golf{flex-direction:column;padding-top:30px}
 .golf div{padding-bottom:8px}.golf h2,.portable .golf h2{font-size:11vw}.golf svg{width:90%}
 }
+
+.arr{display:inline-block;width:1em;height:1em;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:2}
+.ne{transform:rotate(-45deg)}.up{transform:rotate(-90deg)}.down{transform:rotate(90deg)}
+html:has(#profile[open]){overflow:hidden}
+#profile{padding:0;width:min(760px,96vw);max-width:96vw;max-height:92dvh;overscroll-behavior:contain;border:1px solid #49634e;background:#0b1713;color:var(--paper)}
+.pTop,.bio,.lineTitle,.pMap,#profile summary,.mate,.badges>div{display:flex;align-items:center;gap:12px}
+.pTop,.lineTitle,.pMap{justify-content:space-between}
+.pTop{position:sticky;top:0;background:#0b1713;z-index:3;padding:0 4%;color:var(--lime)}
+#dismiss{font:30px Arial;width:44px;height:44px}
+.bio{background:linear-gradient(90deg,#122a18ae,#0b1713aa),url(champion-background.webp) center/cover;padding:24px 4%;flex-wrap:wrap}
+.bio>.ava{width:84px;height:84px;border:2px solid var(--lime)}
+#playerName{font:900 clamp(19px,4.6vw,36px) Arial;text-transform:none;letter-spacing:-.04em}
+.mate{font-size:13px;color:var(--dim);gap:6px;margin-top:8px}.mate .ava{display:none}.mate a{color:var(--lime)}
+.stream{margin-left:auto;background:#733bd1;color:white;padding:10px 20px;font-weight:bold}
+.bodyStats{padding:0 4% 18px}
+.bodyStats h3{margin:24px 0 12px;font-size:24px}
+.lineTitle span,.bodyStats p,.badges>div,.metricsP,.pMap{font-size:13px;color:var(--dim)}
+.metricsP,.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.metricsP>div,.badges>div{padding:10px;background:#152720}
+.metricsP b,.badges b{display:block;color:white}
+.metricsP b{font:700 22px Consolas,monospace;color:var(--lime)}
+.badges svg{width:26px;flex:none;color:#f6cb68}
+#profile summary{color:white;font-weight:bold}
+#profile summary b{margin-left:auto;font:700 22px Consolas,monospace}
+#profile summary small{color:var(--dim);font-size:11px}
+.lost{color:#ffa488}
+.pMap{padding:10px;background:#183126;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bodyStats p{margin:20px 0 0}
+@media(max-width:630px){.badges{grid-template-columns:1fr 1fr}.badges>div{gap:6px;font-size:11px;padding:8px}.badges svg{width:18px}.bio>.ava{width:52px;height:52px}.bio{padding:15px 4%}.stream{margin:0;width:100%;text-align:center}.mate,.mate a,.lineTitle span{font-size:11px}.lineTitle span{max-width:42%}#profile summary{font-size:13px}.metricsP{font-size:11px}.bodyStats h3{font-size:19px}}
