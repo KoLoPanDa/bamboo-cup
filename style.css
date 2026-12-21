@@ -297,3 +297,16 @@ nav [aria-current=page]{color:var(--lime)}
 .moments{margin-top:0}
 @media(max-width:1050px){#reels{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){#reels{grid-template-columns:1fr}}
+
+.feature{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(295px,1fr);background:#12231b;margin-top:24px;align-items:center}
+.feature .watch{background:url(season0.webp) center/cover;display:flex;align-items:flex-end;justify-content:flex-start;padding:1.6% 5%}
+.feature .watch:before{display:none}
+.feature .watch svg{width:9%;min-width:32px;transition:transform .2s}
+.feature .watch:hover svg{transform:scale(1.09)}
+.filmNav{padding:clamp(16px,2vw,34px);display:grid;gap:0}
+.filmNav small,.filmNav b{color:var(--lime)}
+.filmNav h3{font-size:clamp(23px,2.2vw,36px);line-height:1.04;margin:12px 0 20px}
+.filmNav button{display:flex;align-items:center;gap:14px;text-align:left;background:none;border:0;border-top:1px solid #ffffff24;color:white;padding:13px 0;font:inherit;font-size:15px;cursor:pointer}
+.filmNav b{font:700 14px monospace}
+.filmNav button:hover,.filmNav button:focus-visible{color:var(--lime)}
+@media(max-width:900px){.feature{grid-template-columns:1fr}.filmNav button{min-height:44px}}

@@ -233,9 +233,21 @@ function stopFilms(except){
  all('video').forEach(v=>{if(v!==except)v.pause()})
 }
 document.addEventListener('click',e=>{
+ const chapter=e.target.closest('#season-film [data-time]')
+ if(chapter){
+  const film=$('#season-film')
+  film.querySelector('[data-reel]')?.click()
+  const player=film.querySelector('video')
+  if(player){
+   player.currentTime=Number(chapter.dataset.time)
+   player.play().catch(()=>{})
+   if(player.getBoundingClientRect().top<0)player.scrollIntoView({block:'center'})
+  }
+  return
+ }
  const button=e.target.closest('[data-reel]')
  if(!button)return
- const c=reels[Number(button.dataset.reel)]
+ const c=button.dataset.reel==='season'?{n:'Bamboo Cup',label:'Лучшие моменты Season 0',file:'clip-season0'}:reels[Number(button.dataset.reel)]
  const video=document.createElement('video')
  video.controls=true
  video.playsInline=true
