@@ -54,6 +54,38 @@ small{font-size:11px}footer{font-size:13px}.join,#archive{padding-block:36px}
 }
 
 .twitch-label{display:block;margin-top:12px;font:700 12px Arial;letter-spacing:.1em;color:#d7baff} #winners p a,#awards h2 a{text-decoration:underline;text-decoration-color:#bb91ff;text-underline-offset:.16em;text-decoration-thickness:2px;display:inline-block;padding:6px 0} #winners p a:hover,#awards h2 a:hover{color:#d7baff}
+#results{padding:5vw 5%;background:#0b1512;--line:#35483d;--dim:#b3c5bb}
+#results small,#results nav a,#results .champ,#results .standing:nth-child(-n+4) b{color:var(--accent)}
+#results nav{margin:18px 0 34px;font-weight:bold}
+#results .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5vw}
+#results h3{font:italic 900 28px Arial;text-transform:uppercase;margin-bottom:16px}
+.standing,.game,.side{display:grid;align-items:center;border-bottom:1px solid var(--line);font-size:clamp(14px,1.08vw,21px)}
+.standing{grid-template-columns:6% 1fr 13% 17%;padding:10px 0;text-align:center}
+.standing>:nth-child(2){text-align:left;padding-left:8px}
+.standing:nth-child(3),.standing:nth-child(4){background:#17291f;box-shadow:inset 3px 0 var(--accent)}
+#results .duo{font-weight:bold;overflow-wrap:anywhere;line-height:1.55}
+.duo i{color:#8fba94;font-style:normal}
+.duo a{display:inline-block;text-decoration:underline;text-decoration-color:#b996fd;text-underline-offset:4px;padding:5px 0}
+.duo a:hover{color:#d7baff}
+#results .legend,.game>div>span,#results .key,.series p{font-size:13px;color:var(--dim)}
+#results summary{cursor:pointer;font-weight:bold;margin:24px 0 0;padding:14px 0;border-bottom:1px solid var(--line)}
+.game{grid-template-columns:1fr 110px 1fr;padding:12px 0}
+.game>div{text-align:center}.game b{display:block;color:var(--accent);font:700 21px Consolas,monospace}
+.game>.duo:last-child{text-align:right}
+#playoff{padding-top:48px}
+.bracket>div{display:grid;gap:20px;grid-template-rows:1fr 1fr;position:relative}
+.series{background:#15271f;padding:18px 22px;position:relative;border-top:2px solid #61836c}
+.series h4{font:700 14px/1.35 Consolas,monospace;color:#c0d0c6;text-transform:uppercase;margin:0 0 10px}
+.side{grid-template-columns:1fr auto;padding:6px 0}.side b{font:700 22px Consolas;color:var(--accent)}
+.maps{display:flex;flex-wrap:wrap;gap:16px;color:var(--accent);font-weight:bold;margin-top:14px}
+.series p{margin:8px 0 0}.bracket>div:last-child .series:first-child{border-color:var(--accent)}
+.champ{font-size:clamp(18px,2vw,28px);margin-bottom:0}
+@media(min-width:1001px){
+.bracket>div:first-child:after{content:"";position:absolute;left:100%;top:24%;height:52%;width:2.5vw;border:2px solid #86ad54;border-left:none}
+.bracket>div:last-child .series:first-child:before{content:"";position:absolute;right:100%;top:50%;width:2.5vw;border-top:2px solid #86ad54}
+}
+@media(max-width:1000px){#results .columns{grid-template-columns:1fr;gap:30px}.bracket>div{grid-template-rows:auto auto}header{gap:1.6vw}}
+@media(max-width:600px){#results{padding:36px 4%}#results h2{font-size:8vw}.game{grid-template-columns:1fr 86px 1fr}.game .duo i,.standing .duo i{display:none}.game .duo,.standing .duo{white-space:pre-line}.standing .duo a{display:block;width:fit-content}.game>div>span,#results .legend{font-size:11px}.game .player{display:block}.game .duo{font-size:clamp(11px,3.3vw,15px)}.series{padding:14px}.standing,.game{font-size:13px}}
 
 .join p{max-width:620px;margin:12px auto}
 #poster img{object-fit:contain}
