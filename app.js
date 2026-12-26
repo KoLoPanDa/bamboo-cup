@@ -10,7 +10,7 @@ const $=s=>document.querySelector(s)
 const all=s=>[...document.querySelectorAll(s)]
 function avatar(n){
  const i=roster.indexOf(n)
- return '<i class="ava" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></i>'
+ return '<i class="ava ava-'+i+'"></i>'
 }
 const link=n=>'<a class="playerLink" href="#player/'+n.toLowerCase()+'" aria-label="Профиль '+n+'">'+avatar(n)+n+'</a>'
 const pair=i=>'<div class="pair">'+teams[i].split(' ').map(link).join('')+'</div>'
@@ -35,7 +35,7 @@ function table(list,sort,reverse=false,sortable=true){
 }
 function match(i){
  const g=games[i],idx=['Cobblestone','Debris','El Dorado','Inferno','Nuke','Overpass','Poseidon','Vertigo'].indexOf(g.map)
- return '<details class="match" id="card-'+i+'"><summary><span class="map" style="background-position:'+idx%2*100+'% '+Math.floor(idx/2)*100/3+'%"><b>'+g.map+'</b></span>'+pair(g.a)+'<strong>'+g.x+':'+g.y+(g.x>9?'<small>OT</small>':'')+'</strong>'+pair(g.b)+'<i class="plus"></i></summary>'+table([g])+'</details>'
+ return '<details class="match" id="card-'+i+'"><summary><span class="map map-'+idx+'"><b>'+g.map+'</b></span>'+pair(g.a)+'<strong>'+g.x+':'+g.y+(g.x>9?'<small>OT</small>':'')+'</strong>'+pair(g.b)+'<i class="plus"></i></summary>'+table([g])+'</details>'
 }
 function draw(){
  return '<p>При жеребьёвке учитывали опыт участниц. Часть мест в группах закрепили заранее, напарниц выбирали случайно.</p><div class="columns">'+[0,1].map(g=>'<div><h3>Группа '+(g?'B':'A')+'</h3>'+[0,1,2,3].map(i=>'<div class="duet">'+pair(g*4+i,true)+'</div>').join('')+'</div>').join('')+'</div><p>Нажми на ник или аватар, чтобы открыть профиль. Пары показаны в порядке итоговых мест.</p>'
@@ -226,7 +226,7 @@ function reel(n){
  const i=reels.findIndex(c=>c.n===n)
  if(i<0)return ''
  const c=reels[i]
- return `<div class="reel"><button class="watch" data-reel="${i}" aria-label="Смотреть: ${c.n} — ${c.label}" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23"/><path fill="#092013" d="M18 13 35 24 18 35Z"/></svg><span>0:${c.l}</span></button><div class="reelText"><small>${c.map} · Раунд ${c.r}</small><b>${c.label}</b>${link(n)}</div></div>`
+ return `<div class="reel"><button class="watch watch-${i}" data-reel="${i}" aria-label="Смотреть: ${c.n} — ${c.label}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23"/><path fill="#092013" d="M18 13 35 24 18 35Z"/></svg><span>0:${c.l}</span></button><div class="reelText"><small>${c.map} · Раунд ${c.r}</small><b>${c.label}</b>${link(n)}</div></div>`
 }
 $('#reels').innerHTML=reels.slice(0,4).map(c=>reel(c.n)).join('')
 function stopFilms(except){
@@ -353,4 +353,4 @@ document.addEventListener('click',e=>{
 })
 all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 route()
-
+document.querySelectorAll('button.apply').forEach(button=>button.onclick=()=>{location.href='application.html'})
