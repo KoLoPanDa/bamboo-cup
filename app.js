@@ -90,17 +90,17 @@ function rank(){
  all('[data-filter]').forEach((b,i)=>b.setAttribute('aria-pressed',String(filter===i)))
 }
 rank()
-function tournament(golf){
- if(!$('.golf'))return
- $('.golf').hidden=!golf
- $('#cs2').hidden=$('#archive').hidden=golf
- all('.events a').forEach((a,i)=>a.setAttribute('aria-current',String(i===Number(golf))))
+function tournament(rocket){
+ if(!$('.rocket'))return
+ $('.rocket').hidden=!rocket
+ $('#cs2').hidden=$('#archive').hidden=rocket
+ all('.events a').forEach((a,i)=>a.setAttribute('aria-current',String(i===Number(rocket))))
 }
 function switchHome(on){
  $('#home').hidden=!on
  $('.events').hidden=on
- if(on){$('#cs2').hidden=$('#archive').hidden=true;if($('.golf'))$('.golf').hidden=true}
- else if(!$('.golf'))$('#cs2').hidden=$('#archive').hidden=false
+ if(on){$('#cs2').hidden=$('#archive').hidden=true;if($('.rocket'))$('.rocket').hidden=true}
+ else if(!$('.rocket'))$('#cs2').hidden=$('#archive').hidden=false
 }
 function openStage(id,move=true){
  switchHome(false)
@@ -132,7 +132,7 @@ const season0={
  return {players:Object.keys(maps[0].players),winners:teams[won?a:b].split(' ')}
  })
 }
-const tournaments=[season0,{game:'Golf With Your Friends',title:'Мини-гольф · 2027',players:[],matches:[],podium:[],upcoming:true}]
+const tournaments=[season0,{game:'Rocket League',title:'Rocket League · 2027',players:[],matches:[],podium:[],upcoming:true}]
 function careers(events){
  const people=new Map()
  for(const event of events)for(const n of event.players){
@@ -177,7 +177,7 @@ const pageState={players:{},stats:{}}
 function calendarPage(id){
  const feed=id==='chronicle'
  const events=[
- ['2027','Мини-гольф','Golf With Your Friends','Анонс турнира · дата уточняется','next','golfCover'],
+ ['2027','Rocket League','Rocket League','Анонс турнира · дата уточняется','next','rocketCover'],
  ['20 дек 2026','Финальный день','Counter-Strike 2','Полуфиналы, бронза и финал','playoff','cupCover'],
  ['19 дек 2026','Групповой этап','Counter-Strike 2','12 встреч в двух группах','results','groupCover'],
  ['16 дек 2026','Жеребьёвка','Counter-Strike 2','16 участниц и 8 дуэтов','draw','drawCover']
@@ -324,7 +324,7 @@ function route(){
   const el=document.getElementById('card-'+idx)
   el.open=true;el.scrollIntoView();return
  }
- if(id==='next'&&!$('.golf'))return
+ if(id==='next'&&!$('.rocket'))return
  if(['next','cs2','season'].includes(id)){window.scrollTo(0,0);return}
  if(stages.includes(id))openStage(id)
  else if(/^m(12|14|16|19)$/.test(id)){openStage('playoff',false);$('#'+id).scrollIntoView()}
