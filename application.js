@@ -1,6 +1,40 @@
 const form=document.querySelector('#application'),list=document.querySelector('#genres'),status=document.querySelector('#status'),submit=document.querySelector('#submit')
-const genres=['Шутеры','Экшен и приключения','Ролевые игры','Стратегии','Гонки и спорт','Головоломки и викторины','Симуляторы и песочницы','Платформеры и аркады']
-for(const name of genres){
+const genreExamples = {
+ "Шутеры": [
+  "PUBG",
+  "Counter-Strike 2"
+ ],
+ "Экшен и приключения": [
+  "GTA V",
+  "Red Dead Redemption 2"
+ ],
+ "Ролевые игры": [
+  "Skyrim",
+  "Ведьмак 3"
+ ],
+ "Стратегии": [
+  "Civilization VI",
+  "Age of Empires II"
+ ],
+ "Гонки и спорт": [
+  "Mario Kart 8 Deluxe",
+  "Rocket League"
+ ],
+ "Головоломки и викторины": [
+  "Tetris",
+  "Human: Fall Flat"
+ ],
+ "Симуляторы и песочницы": [
+  "Minecraft",
+  "Stardew Valley"
+ ],
+ "Платформеры и аркады": [
+  "Super Mario Bros.",
+  "Geometry Dash"
+ ]
+}
+const genres = Object.keys(genreExamples)
+for(const [index,name] of genres.entries()){
  const card=document.createElement('article');card.className='genre'
  const head=document.createElement('div');head.className='genre-head'
  const title=document.createElement('h3');title.textContent=name
@@ -8,8 +42,14 @@ for(const name of genres){
  for(const [value,label] of [['neutral','Не указывать'],['strong','Сильная сторона'],['weak','Слабая сторона']]){const o=document.createElement('option');o.value=value;o.textContent=label;level.append(o)}
  const extra=document.createElement('div');extra.className='extra'
  function field(label,placeholder,type){const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement('input');input.placeholder=placeholder;input.type=type;wrap.append(input);extra.append(wrap);return input}
- const examples=field('Примеры игр','Например, CS2','text');examples.maxLength=160
+ const examples=field('Примеры игр','Названия игр','text');examples.maxLength=160
  const hours=field('Всего часов','0','number');hours.min=0;hours.max=99999;hours.step=.01
+ const hint = document.createElement('p')
+ hint.className = 'game-hint'
+ hint.id = 'genre-examples-' + index
+ hint.textContent = 'Например: ' + genreExamples[name].join(', ')
+ examples.setAttribute('aria-describedby', hint.id)
+ extra.append(hint)
  function sync(){const active=level.value!=='neutral';extra.hidden=!active;examples.required=hours.required=active;card.classList.toggle('active',active)}
  level.addEventListener('change',sync);head.append(title,level);card.append(head,extra);list.append(card);sync()
 }
