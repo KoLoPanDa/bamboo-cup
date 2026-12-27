@@ -4,3 +4,10 @@
 
 .game-hint{grid-column:1/-1;margin:0;color:var(--muted);font-size:13px;font-weight:400}
 @media(max-width:440px){.extra{grid-template-columns:minmax(0,1fr) 84px}}
+.extra{display:flex;flex-direction:column;align-items:stretch}
+.game-rows{display:grid;gap:14px}
+.game-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,24%);gap:6px 10px}
+.game-row+.game-row{border-top:1px solid var(--line);padding-top:12px}
+.extra button{align-self:flex-start;border:1px solid #516946;border-radius:8px;background:#14291c;color:var(--lime);padding:8px 12px;font-size:13px}
+.game-row button{justify-self:start;grid-column:1/-1;color:var(--muted);background:transparent;border:0;padding:4px 0}
+.extra button:disabled{opacity:.55}
