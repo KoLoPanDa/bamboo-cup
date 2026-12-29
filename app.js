@@ -354,3 +354,65 @@ document.addEventListener('click',e=>{
 all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 route()
 document.querySelectorAll('button.apply').forEach(button=>button.onclick=()=>{location.href='application.html'})
+
+(() => {
+ const root=document.querySelector('#rlTournamentData');if(!root)return;
+ const tabs=[...document.querySelectorAll('[data-rl-tab]')],status=document.querySelector('#rlDataStatus');
+ const local=['localhost','127.0.0.1'].includes(location.hostname),url=local?'/rocket-public':'rocket-public.json';
+ const titles={draw:['Жеребьёвка','20 января · предварительно'],groups:['Групповой этап','23 января · BO3'],final:['Финальная стадия','24 января · BO5'],stats:['Статистика и MVP','Только утверждённые игры']};
+ let tab='draw',snapshot=null,last='',busy=false,connected=false;
+ const add=(parent,tag,value,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!=null)e.textContent=String(value);parent.append(e);return e};
+ const teams=()=>snapshot?.roster??[],findStage=kind=>snapshot?.stages?.find(s=>s.kind===kind),team=id=>id==null?null:teams()[id];
+ const teamTitle=id=>team(id)?.name??'Ожидается';
+ const profile=name=>snapshot?.participants?.find(p=>p.name===name);
+ const codeLabel=(code)=>'Команда '+code;
+ function player(parent,name,small=false){
+  const p=profile(name),row=add(parent,'div',null,'rlPlayer'+(small?' rlPlayerSmall':'')),avatar=add(row,'span',name?.slice(0,2).toUpperCase()||'—','rlAvatar');
+  if(p?.avatar&&/^https:\/\/static-cdn\.jtvnw\.net\/[A-Za-z0-9._~%/+-]+$/.test(p.avatar)){const img=add(avatar,'img');img.alt='';img.loading='lazy';img.src=local&&p.channel?'/rocket-avatar/'+encodeURIComponent(p.channel):p.avatar;img.addEventListener('error',()=>img.remove(),{once:true})}
+  if(p?.channel&&/^[a-z0-9_]{1,25}$/.test(p.channel)){const a=add(row,'a',name);a.href='https://www.twitch.tv/'+p.channel;a.target='_blank';a.rel='noopener noreferrer';a.title='Twitch · '+p.channel}else add(row,'span',name);
+  return row;
+ }
+ function compactTeam(parent,id,placeholder='Ожидается'){
+  const t=team(id),el=add(parent,'div',null,'rlCompactTeam');add(el,'strong',t?.name||placeholder);if(t?.players?.length)add(el,'small',t.players.join(' / '));return el;
+ }
+ function heading(){const wrap=add(root,'div',null,'rlSectionHead');const left=add(wrap,'div');add(left,'h3',titles[tab][0]);add(left,'p',titles[tab][1]);const right=add(wrap,'div',null,'rlSectionMeta');if(snapshot){const games=snapshot.stages.flatMap(s=>s.blocks.flatMap(b=>b.games));add(right,'strong',games.filter(g=>g.result).length+' / '+games.length);add(right,'small','серий утверждено')}else{add(right,'strong','16');add(right,'small','участниц · 8 дуэтов')}}
+ function groupBlocks(){const s=findStage('groups');return s?.blocks??['A','B'].map(letter=>({label:'Группа '+letter,group:[null,null,null,null],placeholder:letter,games:[]}));}
+ function renderDraw(){
+  const grid=add(root,'div',null,'rlGroupGrid');for(const b of groupBlocks()){
+   const card=add(grid,'section',null,'rlGroup');const header=add(card,'div',null,'rlGroupHeader');add(header,'h4',b.label);add(header,'small',(b.group?.length||0)+' состава');
+   const list=add(card,'div',null,'rlRoster');for(const [i,id] of (b.group||[]).entries()){
+    const t=team(id),item=add(list,'article',null,'rlRosterCard');add(item,'h4',t?.name??codeLabel((b.placeholder||b.label.split(' ').at(-1))+(i+1)));
+    if(t)for(const name of t.players)player(item,name);else{add(item,'div','Участница определяется','rlEmptyPlayer');add(item,'div','Участница определяется','rlEmptyPlayer')}
+   }
+  }if(!snapshot)add(root,'p','Составы и коды будут опубликованы после утверждения жеребьёвки.','rlFoot');
+ }
+ function renderGroups(){
+  const grid=add(root,'div',null,'rlGroupGrid');for(const b of groupBlocks()){
+   const panel=add(grid,'section',null,'rlGroup');const header=add(panel,'div',null,'rlGroupHeader');add(header,'h4',b.label);add(header,'small','BO3 · топ-2 в плей-офф');
+   const table=add(add(panel,'div',null,'rocketTableWrap'),'table',null,'rlStandings'),head=add(add(table,'thead'),'tr');['Состав','И','В','П','±','Оч'].forEach(s=>add(head,'th',s));
+   const body=add(table,'tbody'),rows=b.rows??b.group.map(id=>({id,points:0,diff:0,played:0}));
+   rows.forEach((r,i)=>{const approved=b.games.filter(g=>g.result&&g.ids.includes(r.id)),wins=approved.filter(g=>g.result[g.ids.indexOf(r.id)]>g.result[1-g.ids.indexOf(r.id)]).length,tr=add(body,'tr',null,r.played&&i<2?'rlQualifying':'');compactTeam(add(tr,'td'),r.id,codeLabel((b.placeholder||b.label.split(' ').at(-1))+(i+1)));[r.played,wins,r.played-wins,r.diff>0?'+'+r.diff:r.diff,r.points].forEach((v,j)=>add(tr,'td',snapshot?v:'—',j===4?'rlPoints':''))});
+   add(panel,'h4','Матчи','rlMatchesTitle');const matches=add(panel,'div',null,'rlMatches');if(!b.games.length)add(matches,'p','Расписание появится после жеребьёвки.','rlMuted');
+   for(const g of b.games.slice().sort((a,b)=>(a.airOrder||0)-(b.airOrder||0))){const row=add(matches,'article',null,'rlMatch');const meta=add(row,'div',null,'rlMatchMeta');add(meta,'span',g.tour?'Тур '+g.tour:'Серия BO3');add(meta,'span',g.result?'Утверждено':'Ожидается',g.result?'rlDone':'');const duel=add(row,'div',null,'rlDuel');compactTeam(duel,g.ids[0]);add(duel,'b',g.result?g.result.join(' : '):'—','rlScore');compactTeam(duel,g.ids[1]);if(g.rounds?.length)add(row,'small',g.rounds.map(r=>r.join(':')).join('  ·  '),'rlRoundScores')}
+  }
+  add(root,'p','Победа — 3 очка. При равенстве очков учитывается разница выигранных и проигранных игр; отметка в таблице не заменяет утверждение результатов.','rlFoot');
+ }
+ function finalMatch(parent,g,placeholder){const card=add(parent,'article',null,'rlPlayoffMatch');const meta=add(card,'div',null,'rlMatchMeta');add(meta,'span',placeholder);add(meta,'span',g?.result?'Утверждено':'BO5',g?.result?'rlDone':'');for(let i=0;i<2;i++){const won=g?.result&&g.result[i]>g.result[1-i],line=add(card,'div',null,'rlPlayoffSide'+(won?' rlWinner':''));compactTeam(line,g?.ids?.[i]);add(line,'b',g?.result?.[i]??'—')}if(g?.rounds?.length)add(card,'small',g.rounds.map(r=>r.join(':')).join('  ·  '),'rlRoundScores');return card;}
+ function renderFinal(){const stage=findStage('knockout'),blocks=stage?.blocks??[{label:'Полуфинал',games:[null,null]},{label:'Финал',games:[null]}];const grid=add(root,'div',null,'rlBracket');for(const [i,b] of blocks.entries()){const col=add(grid,'section',null,'rlBracketRound');add(col,'h4',b.label);for(const [j,g] of b.games.entries())finalMatch(col,g,b.games.length>1?'Матч '+(j+1):'Решающая серия')}
+  const champ=team(snapshot?.champion);if(champ){const win=add(root,'section',null,'rlChampion');add(win,'small','ПОБЕДИТЕЛЬНИЦЫ BAMBOO CUP');add(win,'h3',champ.name);for(const name of champ.players)player(win,name)}else add(root,'p','Победительницы определятся после утверждения финальной серии.','rlFoot');
+ }
+ function renderStats(){
+  const feature=add(root,'section',null,'rlMvp');const left=add(feature,'div');add(left,'small','MVP ТУРНИРА');const m=snapshot?.mvp;
+  if(m){player(left,m.name);add(left,'p',m.team||'');const score=add(feature,'div',null,'rlMvpScore');add(score,'strong',(m.points/m.games).toFixed(1));add(score,'small','средний Score')}else{add(left,'h3','Будет определена после финала');add(left,'p','Среди участниц команд плей-офф — по среднему Score всех утверждённых игр турнира.');}
+  const total=new Map();for(const t of teams())for(const name of t.players)total.set(name,{name,team:t.name,games:0,points:0,scoreGames:0,stats:[0,0,0,0]});
+  for(const stage of snapshot?.stages??[])for(const b of stage.blocks)for(const g of b.games)if(g.result)g.ids.flatMap(id=>team(id)?.players??[]).forEach((name,i)=>{const r=total.get(name);if(!r)return;r.games+=g.rounds.length;for(const s of g.playerScores||[])if(Number.isInteger(s?.[i])){r.points+=s[i];r.scoreGames++}for(const s of g.stats||[])if(s?.[i])s[i].forEach((v,k)=>{if(k<4)r.stats[k]+=v})});
+  if(!total.size){add(root,'p','Таблица участниц появится после жеребьёвки.','rlFoot');return;}
+  const table=add(add(root,'div',null,'rocketTableWrap rlStatsWrap'),'table',null,'rlStats'),head=add(add(table,'thead'),'tr');['Участница','Игр','Голы','Пасы','Сейвы','Удары','Score/игру'].forEach(s=>add(head,'th',s));const body=add(table,'tbody');
+  const value=r=>r.games&&r.games===r.scoreGames?r.points/r.games:-1;for(const r of [...total.values()].sort((a,b)=>value(b)-value(a)||b.points-a.points||a.name.localeCompare(b.name))){const tr=add(body,'tr'),td=add(tr,'td');player(td,r.name,true);add(td,'small',r.team,'rlStatsTeam');[r.games,...r.stats,value(r)>=0?value(r).toFixed(1):'—'].forEach((v,i)=>add(tr,'td',r.games||i===0?v:'—',i===5?'rlPoints':''))}
+ }
+ function render(){root.replaceChildren();heading();if(tab==='draw')renderDraw();else if(tab==='groups')renderGroups();else if(tab==='final')renderFinal();else renderStats();if(status){status.textContent=snapshot?.publishedAt?'Опубликовано: '+new Date(snapshot.publishedAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК':snapshot?'Утверждённые данные турнира':connected?'Ожидается утверждение жеребьёвки':'Данные турнира пока недоступны';}}
+ for(const button of tabs)button.addEventListener('click',()=>{tab=button.dataset.rlTab;tabs.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render()});
+ document.querySelector('[data-rl-jump]')?.addEventListener('click',()=>document.querySelector('.rocketTournament')?.scrollIntoView({behavior:'smooth'}));
+ async function refresh(){if(busy||document.querySelector('#next')?.hidden)return;busy=true;try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();if(data!==null&&(!Array.isArray(data.roster)||!Array.isArray(data.stages)))throw Error();const key=JSON.stringify(data);if(key!==last||!connected){connected=true;last=key;snapshot=data;render()}}catch{if(!snapshot&&connected){connected=false;render()}}finally{busy=false}}
+ render();refresh();window.addEventListener('hashchange',refresh);setInterval(refresh,local?5000:30000);
+})();
